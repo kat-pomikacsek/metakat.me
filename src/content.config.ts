@@ -44,7 +44,7 @@ const caseStudyDataSchema = z.object({
   isCaseStudy: z.boolean().optional(),
   partners: z.string().optional(),
   date: z.date(),
-  featuredImage: linked<ContentfulAsset>('featuredImage'),
+  featuredImage: linked<ContentfulAsset>('featuredImage').optional(),
   organizations: z.array(linked<Organization>('organizations')).optional(),
   methods: z.array(linked<DesignMethod>('methods')).optional(),
   sections: z.array(linked<SectionEntry>('sections')).optional(),

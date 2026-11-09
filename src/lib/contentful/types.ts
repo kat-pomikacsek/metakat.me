@@ -69,6 +69,6 @@ export type RelatedCaseStudy = Entry<
     title: string;
     theme: Theme;
     imageVerticalAlign?: ImageVerticalAlign;
-    featuredImage: ContentfulAsset;
+    featuredImage?: ContentfulAsset;
   }
 >;
