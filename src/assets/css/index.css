@@ -327,6 +327,41 @@
   }
 }
 
+.testimonial {
+  @apply relative pl-8 sm:pl-9 md:pl-13 mx-0 mt-0;
+
+  /* Same sizes as the page's main heading (Tagline h1) */
+  &::before {
+    content: '“';
+    @apply absolute left-0 top-0 text-orange;
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  @media (width >= theme(--breakpoint-sm)) {
+    &::before {
+      font-size: var(--text-4xl);
+    }
+  }
+
+  @media (width >= theme(--breakpoint-md)) {
+    &::before {
+      font-size: var(--text-6xl);
+    }
+  }
+
+  blockquote {
+    @apply m-0;
+  }
+  blockquote p {
+    @apply text-xl italic text-gray-dark m-0;
+  }
+  figcaption {
+    @apply mt-3 text-sm text-gray-dark text-left;
+  }
+}
+
 /***************************** Themes *****************************/
 
 .theme-petrol {
