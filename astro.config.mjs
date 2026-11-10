@@ -3,6 +3,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  server: {
+    // Listen on IPv4: VS Code's preview resolves localhost to 127.0.0.1, while Node defaults to ::1.
+    host: '127.0.0.1',
+  },
   vite: {
     plugins: [tailwindcss()],
   },
