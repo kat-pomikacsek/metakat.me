@@ -328,26 +328,27 @@
 }
 
 .testimonial {
-  @apply relative pl-8 sm:pl-9 md:pl-13 mx-0 mt-0;
+  @apply relative isolate border-l-2 border-gray-dark pl-6 sm:pl-8 mx-0 mt-0;
 
-  /* Same sizes as the page's main heading (Tagline h1) */
+  /* Outsize quotation mark sitting behind the first line of the quote */
   &::before {
     content: '“';
-    @apply absolute left-0 top-0 text-orange;
-    font-size: var(--text-3xl);
-    font-weight: 500;
+    /* left matches the figure's left padding, so the mark lines up with the quote text */
+    @apply absolute left-6 sm:left-8 text-mango-bright pointer-events-none select-none;
+    z-index: -1;
+    /* Compensate the glyph's side bearing (-0.3rem), then let the rounded mark
+       overhang the text by a quarter em of the quote's font size (text-xl / md:text-2xl) */
+    margin-left: calc(-0.3rem - 0.25 * var(--text-xl));
+    font-size: 12rem;
+    font-weight: 400;
     line-height: 1;
-  }
-
-  @media (width >= theme(--breakpoint-sm)) {
-    &::before {
-      font-size: var(--text-4xl);
-    }
+    /* Visual bottom of the mark sits midway between the first two lines of the quote */
+    top: -2.125rem;
   }
 
   @media (width >= theme(--breakpoint-md)) {
     &::before {
-      font-size: var(--text-6xl);
+      margin-left: calc(-0.3rem - 0.25 * var(--text-2xl));
     }
   }
 
@@ -355,10 +356,16 @@
     @apply m-0;
   }
   blockquote p {
-    @apply text-xl italic text-gray-dark m-0;
+    @apply text-xl md:text-2xl text-gray-dark m-0;
   }
   figcaption {
-    @apply mt-3 text-sm text-gray-dark text-left;
+    @apply mt-4 text-sm text-gray-dark text-left;
+  }
+  figcaption strong {
+    @apply font-bold;
+  }
+  .testimonial-role {
+    @apply block mt-1;
   }
 }
 
