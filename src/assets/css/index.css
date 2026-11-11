@@ -383,6 +383,9 @@
     @apply decoration-sky-dark;
     @apply underline;
   }
+  .testimonial::before {
+    @apply text-sky;
+  }
 }
 
 .theme-mango {
