@@ -1,4 +1,6 @@
 ---
+import { documentToHtmlString } from '@contentful/rich-text-html-renderer';
+import { BLOCKS, type Block, type Document, type Inline, type Text } from '@contentful/rich-text-types';
 import { sectionBackgroundClass } from '../../lib/contentful/case-study';
 import { getBaseUrl } from '../../lib/contentful/images';
 import type { CaseStudyTextSection, Theme } from '../../lib/contentful/types';
@@ -11,6 +13,41 @@ interface Props {
 
 const { section, pageTheme } = Astro.props;
 const { title, body, theme, titleIcons } = section.fields;
+
+function plainText(node: Block | Inline | Text): string {
+  return node.nodeType === 'text'
+    ? (node as Text).value
+    : (node as Block | Inline).content.map((child) => plainText(child)).join('');
+}
+
+/**
+ * A section whose body is a single quote renders like the testimonial on the About page.
+ * With more than one paragraph in the quote, the last one is the attribution,
+ * written as "Name, Role"; name and role are shown on separate lines.
+ */
+function testimonial(document: Document | undefined) {
+  const [node, ...rest] = document?.content ?? [];
+  if (!node || rest.length > 0 || node.nodeType !== BLOCKS.QUOTE) {
+    return undefined;
+  }
+  const paragraphs = node.content as Block[];
+  const captionNode = paragraphs.length > 1 ? paragraphs.at(-1) : undefined;
+  const quote = (captionNode ? paragraphs.slice(0, -1) : paragraphs)
+    .map((paragraph) =>
+      documentToHtmlString({ nodeType: BLOCKS.DOCUMENT, data: {}, content: [paragraph] } as Document),
+    )
+    .join('');
+  const captionText = captionNode ? plainText(captionNode).trim() : '';
+  const comma = captionText.indexOf(',');
+  const caption = captionText
+    ? comma === -1
+      ? { name: captionText }
+      : { name: captionText.slice(0, comma).trim(), role: captionText.slice(comma + 1).trim() }
+    : undefined;
+  return { quote, caption };
+}
+
+const quote = title ? undefined : testimonial(body);
 ---
 
 <section class:list={['casestudy-section', sectionBackgroundClass(pageTheme, theme)]}>
@@ -24,10 +61,22 @@ const { title, body, theme, titleIcons } = section.fields;
         </div>
       )}
       {title && <h2 class="mt-0">{title}</h2>}
-      {body && (
-        <div class="prose">
-          <RichText document={body} />
-        </div>
+      {quote ? (
+        <figure class="testimonial mb-0">
+          <blockquote set:html={quote.quote} />
+          {quote.caption && (
+            <figcaption>
+              <strong>{quote.caption.name}</strong>
+              {quote.caption.role && <span class="testimonial-role">{quote.caption.role}</span>}
+            </figcaption>
+          )}
+        </figure>
+      ) : (
+        body && (
+          <div class="prose">
+            <RichText document={body} />
+          </div>
+        )
       )}
     </div>
   </div>

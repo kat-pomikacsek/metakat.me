@@ -43,20 +43,8 @@ export const portfolioSections: PortfolioSection[] = [
       'The case studies below cover the color scales behind both design systems, a redesign of how participants vote in Group polls and a usability review of the whole product.',
     ],
     cards: [
-      {
-        title: 'Color Scales with Predictable Contrast',
-        startDate: '2025-06-01',
-        endDate: '2026-06-01',
-        organization: 'Doodle',
-        theme: 'sky',
-      },
-      {
-        title: 'Group Poll Participation for Every Screen Size',
-        startDate: '2024-07-01',
-        endDate: '2024-09-01',
-        organization: 'Doodle',
-        theme: 'peach',
-      },
+      { slug: 'doodle-color-scales' },
+      { slug: 'doodle-group-poll-participation' },
       {
         title: 'Heuristic Analysis',
         startDate: '2022-09-01',
