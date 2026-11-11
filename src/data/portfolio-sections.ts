@@ -45,13 +45,7 @@ export const portfolioSections: PortfolioSection[] = [
     cards: [
       { slug: 'doodle-color-scales' },
       { slug: 'doodle-group-poll-participation' },
-      {
-        title: 'Heuristic Analysis',
-        startDate: '2022-09-01',
-        endDate: '2022-12-01',
-        organization: 'Doodle',
-        theme: 'mango',
-      },
+      { slug: 'doodle-heuristic-analysis' },
     ],
   },
   {
