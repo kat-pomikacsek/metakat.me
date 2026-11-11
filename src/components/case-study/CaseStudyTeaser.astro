@@ -38,8 +38,12 @@ const variants = {
     grid: 'flex flex-col-reverse md:flex-none md:grid md:grid-cols-2 items-start md:items-stretch',
     imageFirst: true,
     imageWrapper: 'teaser-image-wrapper flex justify-center self-stretch items-center md:bg-none',
-    textWrapper:
-      'teaser-text-wrapper self-stretch md:flex md:flex-row md:items-center mx-8 md:mx-0 md:mr-8 xl:mr-16 md:bg-white md:px-8 xl:px-20 md:pt-teaser-top',
+    // Center the copy on the colored part of the split background. With `pt-teaser-top`, top-aligned
+    // cards sit slightly above the band's middle; 19% bottom padding gives bottom-aligned cards
+    // (colored band at the top) the same offset.
+    textWrapper: `teaser-text-wrapper self-stretch md:flex md:flex-row md:items-center mx-8 md:mx-0 md:mr-8 xl:mr-16 md:bg-white md:px-8 xl:px-20 ${
+      caseStudy.imageVerticalAlign === 'bottom' ? 'md:pb-[19%]' : 'md:pt-teaser-top'
+    }`,
     heading: overviewHeading,
   },
   next: {
