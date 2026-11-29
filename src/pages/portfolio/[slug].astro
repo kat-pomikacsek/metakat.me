@@ -71,7 +71,7 @@ const nextLabel =
       <div class:list={['mt-12 flex justify-center', caseStudyBackgroundClass(page)]}>
         {page.featuredImage ? (
           <div class={page.imageVerticalAlign === 'top' ? 'pb-4' : 'pt-4'}>
-            <ContentfulImage image={page.featuredImage} />
+            <ContentfulImage image={page.featuredImage} loading="eager" />
           </div>
         ) : (
           <div class="w-full max-w-screens aspect-[1640/1000]" aria-hidden="true" />
