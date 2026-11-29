@@ -417,6 +417,20 @@
   @apply mb-0;
 }
 
+/*
+ * Stacked image blocks in one image section: the same gap as between a text section and the
+ * image section after it (text section bottom padding py-8 / lg:py-20, plus image section top
+ * padding py-13). The margin sits above the next block, so each image stays with its caption.
+ * Inline blocks sit side by side in a grid and keep their own spacing.
+ */
+.block-image:not(.inline) + .block-image:not(.inline) {
+  margin-top: calc(--spacing(8) + var(--spacing-13));
+
+  @media (width >= theme(--breakpoint-lg)) {
+    margin-top: calc(--spacing(20) + var(--spacing-13));
+  }
+}
+
 .mobile-viewport {
   max-height: 800px;
 }

@@ -1,17 +1,24 @@
 ---
 import { documentToHtmlString } from '@contentful/rich-text-html-renderer';
-import { BLOCKS, type Block, type Document, type Inline, type Text } from '@contentful/rich-text-types';
+import {
+  BLOCKS,
+  type Block,
+  type Document,
+  type Inline,
+  type Text,
+} from '@contentful/rich-text-types';
 import { sectionBackgroundClass } from '../../lib/contentful/case-study';
-import { getBaseUrl } from '../../lib/contentful/images';
+import { altText, getBaseUrl } from '../../lib/contentful/images';
 import type { CaseStudyTextSection, Theme } from '../../lib/contentful/types';
 import RichText from '../contentful/RichText.astro';
 
 interface Props {
   section: CaseStudyTextSection;
   pageTheme: Theme;
+  sameBackgroundAsPrevious?: boolean;
 }
 
-const { section, pageTheme } = Astro.props;
+const { section, pageTheme, sameBackgroundAsPrevious = false } = Astro.props;
 const { title, body, theme, titleIcons } = section.fields;
 
 function plainText(node: Block | Inline | Text): string {
@@ -34,7 +41,11 @@ function testimonial(document: Document | undefined) {
   const captionNode = paragraphs.length > 1 ? paragraphs.at(-1) : undefined;
   const quote = (captionNode ? paragraphs.slice(0, -1) : paragraphs)
     .map((paragraph) =>
-      documentToHtmlString({ nodeType: BLOCKS.DOCUMENT, data: {}, content: [paragraph] } as Document),
+      documentToHtmlString({
+        nodeType: BLOCKS.DOCUMENT,
+        data: {},
+        content: [paragraph],
+      } as Document),
     )
     .join('');
   const captionText = captionNode ? plainText(captionNode).trim() : '';
@@ -48,15 +59,23 @@ function testimonial(document: Document | undefined) {
 }
 
 const quote = title ? undefined : testimonial(body);
+// An untitled text section continues the section before it (text is split so images can sit
+// between paragraphs). On the same background, drop the top padding so it doesn't read as new.
+const isContinuation = !title && !quote && sameBackgroundAsPrevious;
 ---
 
 <section class:list={['casestudy-section', sectionBackgroundClass(pageTheme, theme)]}>
-  <div class="container mx-auto max-w-section py-8 lg:py-20">
+  <div
+    class:list={[
+      'container mx-auto max-w-section',
+      isContinuation ? 'pt-0 pb-8 lg:pb-20' : 'py-8 lg:py-20',
+    ]}
+  >
     <div class="mx-8 lg:mx-0">
       {titleIcons && (
         <div class="flex">
           {titleIcons.map((icon) => (
-            <img class="pr-5 mb-5 max-h-20" src={getBaseUrl(icon)} alt={icon.fields.title} />
+            <img class="pr-5 mb-5 max-h-20" src={getBaseUrl(icon)} alt={altText(icon)} />
           ))}
         </div>
       )}

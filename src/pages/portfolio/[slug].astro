@@ -94,8 +94,8 @@ const nextLabel =
       </div>
     </section>
 
-    {sections.map((section) => (
-      <CaseStudySection section={section} pageTheme={page.theme} />
+    {sections.map((section, i) => (
+      <CaseStudySection section={section} pageTheme={page.theme} previous={sections[i - 1]} />
     ))}
 
     {next?.data && <CaseStudyTeaser caseStudy={next.data} variant="next" nextLabel={nextLabel} />}

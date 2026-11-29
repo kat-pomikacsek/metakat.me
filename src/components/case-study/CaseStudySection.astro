@@ -7,9 +7,15 @@ import TextSection from './TextSection.astro';
 interface Props {
   section: SectionEntry;
   pageTheme: Theme;
+  /** The section rendered just before this one, if any. */
+  previous?: SectionEntry;
 }
 
-type SectionComponent = (props: { section: SectionEntry; pageTheme: Theme }) => unknown;
+type SectionComponent = (props: {
+  section: SectionEntry;
+  pageTheme: Theme;
+  sameBackgroundAsPrevious: boolean;
+}) => unknown;
 
 const sectionComponents: Record<SectionType, unknown> = {
   caseStudySection: TextSection,
@@ -17,7 +23,9 @@ const sectionComponents: Record<SectionType, unknown> = {
   caseStudyScreens: ScreensSection,
 };
 
-const { section, pageTheme } = Astro.props;
+const { section, pageTheme, previous } = Astro.props;
+const sameBackgroundAsPrevious =
+  Boolean(previous) && previous?.fields.theme === section.fields.theme;
 const sectionType = section.sys.contentType.sys.id;
 // TypeScript can't relate the looked-up component to the matching member of the section union.
 const Component = sectionComponents[sectionType] as SectionComponent | undefined;
@@ -26,4 +34,10 @@ if (!Component) {
 }
 ---
 
-{Component && <Component section={section} pageTheme={pageTheme} />}
+{Component && (
+  <Component
+    section={section}
+    pageTheme={pageTheme}
+    sameBackgroundAsPrevious={sameBackgroundAsPrevious}
+  />
+)}
