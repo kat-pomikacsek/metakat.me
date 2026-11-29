@@ -1,6 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { buildWebpUrl, buildPngUrl, getAssetDimensions } from '../../lib/contentful/images';
+import {
+  altText,
+  buildWebpUrl,
+  buildPngUrl,
+  getAssetDimensions,
+} from '../../lib/contentful/images';
 import type { ContentfulAsset } from '../../lib/contentful/types';
 
 interface Props {
@@ -21,7 +26,7 @@ const {
   loading = 'lazy',
 } = Astro.props;
 
-const alt = image.fields.title;
+const alt = altText(image);
 const dimensions = getAssetDimensions(image);
 
 const fallbackUrl = buildPngUrl(image, desktopWidth);
