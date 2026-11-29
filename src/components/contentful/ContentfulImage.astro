@@ -1,5 +1,5 @@
 ---
-import { getBaseUrl, isSvg } from '../../lib/contentful/images';
+import { altText, getBaseUrl, isSvg } from '../../lib/contentful/images';
 import type { ContentfulAsset, ImageLayout } from '../../lib/contentful/types';
 import ContentfulPicture from './ContentfulPicture.astro';
 
@@ -30,7 +30,7 @@ const isSvgImage = isSvg(image);
   <img
     class={`image-svg ${layout}`}
     src={getBaseUrl(image)}
-    alt={image.fields.title}
+    alt={altText(image)}
     loading={loading}
     decoding="async"
   />

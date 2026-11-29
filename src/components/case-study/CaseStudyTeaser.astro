@@ -1,23 +1,25 @@
 ---
+import { Image } from 'astro:assets';
 import { caseStudyBackgroundClass, formatDateRange } from '../../lib/contentful/case-study';
-import type { CaseStudyData } from '../../lib/contentful/case-study';
-import type { RelatedCaseStudy } from '../../lib/contentful/types';
+import type { TeaserData } from '../../data/portfolio-sections';
 import ContentfulImage from '../contentful/ContentfulImage.astro';
 import CaseStudyBadges from './CaseStudyBadges.astro';
 
 type Variant = 'featured' | 'list' | 'next';
 
 interface Props {
-  caseStudy: RelatedCaseStudy['fields'] &
-    Partial<Pick<CaseStudyData, 'startDate' | 'endDate' | 'organizations' | 'isCaseStudy'>>;
+  caseStudy: TeaserData;
   variant: Variant;
+  /** Label above the title in the `next` variant. */
+  nextLabel?: string;
 }
 
-const { caseStudy, variant } = Astro.props;
+const { caseStudy, variant, nextLabel = 'Next' } = Astro.props;
 const background = caseStudyBackgroundClass(caseStudy);
+const isLinked = Boolean(caseStudy.slug);
 
 const overviewHeading =
-  'my-0 text-3xl md:text-3xl lg:text-3xl xl:text-4xl 2xl:text-6xl underline decoration-transparent transition ease-in duration-300';
+  'my-0 normal-case font-medium tracking-[-0.025em] text-3xl md:text-3xl lg:text-3xl xl:text-4xl 2xl:text-6xl underline decoration-transparent transition ease-in duration-300';
 
 const variants = {
   featured: {
@@ -36,8 +38,12 @@ const variants = {
     grid: 'flex flex-col-reverse md:flex-none md:grid md:grid-cols-2 items-start md:items-stretch',
     imageFirst: true,
     imageWrapper: 'teaser-image-wrapper flex justify-center self-stretch items-center md:bg-none',
-    textWrapper:
-      'group teaser-text-wrapper self-stretch md:flex md:flex-row md:items-center mx-8 md:mx-0 md:mr-8 xl:mr-16 md:bg-white md:px-8 xl:px-20 md:pt-teaser-top',
+    // Center the copy on the colored part of the split background. With `pt-teaser-top`, top-aligned
+    // cards sit slightly above the band's middle; 19% bottom padding gives bottom-aligned cards
+    // (colored band at the top) the same offset.
+    textWrapper: `teaser-text-wrapper self-stretch md:flex md:flex-row md:items-center mx-8 md:mx-0 md:mr-8 xl:mr-16 md:bg-white md:px-8 xl:px-20 ${
+      caseStudy.imageVerticalAlign === 'bottom' ? 'md:pb-[19%]' : 'md:pt-teaser-top'
+    }`,
     heading: overviewHeading,
   },
   next: {
@@ -50,38 +56,55 @@ const variants = {
       caseStudy.imageVerticalAlign === 'top' ? 'md:pt-teaser-top' : 'md:pb-teaser-bottom'
     }`,
     heading:
-      'my-0 text-2xl sm:text-3xl md:text-3xl underline decoration-transparent transition ease-in duration-300',
+      'my-0 normal-case font-medium tracking-[-0.025em] text-2xl sm:text-3xl md:text-3xl underline decoration-transparent transition ease-in duration-300',
   },
 } satisfies Record<Variant, unknown>;
 
 const styles = variants[variant];
 const parts = styles.imageFirst ? (['image', 'text'] as const) : (['text', 'image'] as const);
-const headingClass = [styles.heading, `group-hover:decoration-${caseStudy.theme}-bright`];
+const headingClass = [
+  styles.heading,
+  isLinked && `group-hover:decoration-${caseStudy.theme}-bright`,
+];
+// The overview page has section headings (h2), so card titles sit one level below.
+const Heading = variant === 'next' ? 'h2' : 'h3';
+const Wrapper = isLinked ? 'a' : 'div';
+const wrapperProps = isLinked
+  ? { href: `/portfolio/${caseStudy.slug}`, class: 'group text-current block' }
+  : { class: 'text-current block' };
 ---
 
 <section class={styles.section}>
   <div class:list={styles.container}>
-    <a href={`/portfolio/${caseStudy.slug}`} class="group text-current block">
+    <Wrapper {...wrapperProps}>
       <div class={styles.grid}>
         {parts.map((part) =>
           part === 'image' ? (
             <div class:list={[styles.imageWrapper, background]}>
-              <div class="teaser-image group-hover:scale-105 transition-transform">
-                <ContentfulImage image={caseStudy.featuredImage} />
-              </div>
+              {caseStudy.featuredImage ? (
+                <div class="teaser-image group-hover:scale-105 transition-transform">
+                  <ContentfulImage image={caseStudy.featuredImage} />
+                </div>
+              ) : caseStudy.localImage ? (
+                <div class="teaser-image group-hover:scale-105 transition-transform">
+                  <Image src={caseStudy.localImage} alt={caseStudy.title} widths={[820, 1640]} />
+                </div>
+              ) : (
+                <div class="teaser-image w-full aspect-[1640/1000]" aria-hidden="true" />
+              )}
             </div>
           ) : (
             <div class={styles.textWrapper}>
               <div class="teaser-text mb-8 md:mb-0 text-center md:text-left md:self-stretch md:flex md:items-center">
                 {variant === 'next' ? (
                   <div>
-                    <p class="mb-0 sm:mb-1 text-base">Next</p>
-                    <h2 class:list={headingClass}>{caseStudy.title}</h2>
+                    <p class="mb-0 sm:mb-1 text-base">{nextLabel}</p>
+                    <Heading class:list={headingClass}>{caseStudy.title}</Heading>
                   </div>
                 ) : (
                   <div class="teaser-text-body">
                     <div class="casestudy-date">{formatDateRange(caseStudy)}</div>
-                    <h2 class:list={headingClass}>{caseStudy.title}</h2>
+                    <Heading class:list={headingClass}>{caseStudy.title}</Heading>
                     <CaseStudyBadges caseStudy={caseStudy} />
                   </div>
                 )}
@@ -90,6 +113,6 @@ const headingClass = [styles.heading, `group-hover:decoration-${caseStudy.theme}
           ),
         )}
       </div>
-    </a>
+    </Wrapper>
   </div>
 </section>

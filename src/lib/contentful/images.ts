@@ -42,6 +42,11 @@ export function getAssetDimensions(
   return asset.fields.file.details?.image;
 }
 
+/** Alt text from the asset's description, falling back to its title when the description is empty. */
+export function altText(asset: ContentfulAsset): string {
+  return asset.fields.description?.trim() || asset.fields.title;
+}
+
 export function isSvg(asset: ContentfulAsset): boolean {
   return asset.fields.file.contentType === IMAGE_SVG;
 }

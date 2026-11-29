@@ -327,6 +327,49 @@
   }
 }
 
+.testimonial {
+  @apply relative isolate border-l-2 border-gray-dark pl-6 sm:pl-8 mx-0 mt-0;
+
+  /* Outsize quotation mark sitting behind the first line of the quote */
+  &::before {
+    content: '“';
+    /* left matches the figure's left padding, so the mark lines up with the quote text */
+    @apply absolute left-6 sm:left-8 text-mango-bright pointer-events-none select-none;
+    z-index: -1;
+    /* Compensate the glyph's side bearing (-0.3rem), then let the rounded mark
+       overhang the text by a quarter em of the quote's font size (body size: text-base / sm:text-xl) */
+    margin-left: calc(-0.3rem - 0.25 * var(--text-base));
+    font-size: 12rem;
+    font-weight: 400;
+    line-height: 1;
+    /* Visual bottom of the mark sits midway between the first two lines of the quote */
+    top: -2.125rem;
+  }
+
+  @media (width >= theme(--breakpoint-sm)) {
+    &::before {
+      margin-left: calc(-0.3rem - 0.25 * var(--text-xl));
+    }
+  }
+
+  blockquote {
+    @apply m-0;
+  }
+  blockquote p {
+    /* Same size as the page's body text (inherited from body) */
+    @apply text-gray-dark m-0;
+  }
+  figcaption {
+    @apply mt-4 text-sm text-gray-dark text-left;
+  }
+  figcaption strong {
+    @apply font-bold;
+  }
+  .testimonial-role {
+    @apply block mt-1;
+  }
+}
+
 /***************************** Themes *****************************/
 
 .theme-petrol {
@@ -340,6 +383,9 @@
   .prose a {
     @apply decoration-sky-dark;
     @apply underline;
+  }
+  .testimonial::before {
+    @apply text-sky;
   }
 }
 
@@ -369,6 +415,20 @@
 
 .block-image--image:last-of-type {
   @apply mb-0;
+}
+
+/*
+ * Stacked image blocks in one image section: the same gap as between a text section and the
+ * image section after it (text section bottom padding py-8 / lg:py-20, plus image section top
+ * padding py-13). The margin sits above the next block, so each image stays with its caption.
+ * Inline blocks sit side by side in a grid and keep their own spacing.
+ */
+.block-image:not(.inline) + .block-image:not(.inline) {
+  margin-top: calc(--spacing(8) + var(--spacing-13));
+
+  @media (width >= theme(--breakpoint-lg)) {
+    margin-top: calc(--spacing(20) + var(--spacing-13));
+  }
 }
 
 .mobile-viewport {

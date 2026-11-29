@@ -12,22 +12,30 @@ import {
   methodNames,
   formatDateRange,
 } from '../../lib/contentful/case-study';
+import { nextInPath, sectionForSlug } from '../../data/portfolio-sections';
 
 export async function getStaticPaths() {
   const entries = await getCollection('caseStudies');
-  return entries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  const bySlug = new Map(entries.map((entry) => [entry.data.slug, entry.data]));
+  return entries.map((entry) => {
+    const next = nextInPath(entry.data.slug);
+    return {
+      params: { slug: entry.id },
+      props: { entry, next: next && { data: bySlug.get(next.slug), section: next.section } },
+    };
+  });
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const page = entry.data;
 const title = page.title;
-const description = `Case study: ${title}`;
+const description = page.isCaseStudy ? `Case study: ${title}` : title;
 const sections = page.sections ?? [];
+const section = sectionForSlug(page.slug);
+const nextLabel =
+  next && section && next.section.id !== section.id ? `Next in ${next.section.name}` : 'Next';
 ---
 
 <BaseLayout title={title} description={description} robots="noindex, nofollow">
@@ -35,6 +43,24 @@ const sections = page.sections ?? [];
     <section class="case-study-header pt-12 md:pt-16">
       <div class="container mx-auto max-w-header 2xl:max-w-screens">
         <div class="mx-8 lg:mx-0 text-center">
+          <nav aria-label="Breadcrumb" class="mb-6 text-base">
+            <a href="/portfolio" class="underline decoration-transparent hover:decoration-current">
+              Portfolio
+            </a>
+            {section && (
+              <>
+                <span class="mx-1 text-gray-light" aria-hidden="true">
+                  ›
+                </span>
+                <a
+                  href={`/portfolio#${section.id}`}
+                  class="underline decoration-transparent hover:decoration-current"
+                >
+                  {section.name}
+                </a>
+              </>
+            )}
+          </nav>
           <div class="casestudy-date">{formatDateRange(page)}</div>
           <h1 class="text-3xl md:text-3xl lg:text-3xl xl:text-4xl 2xl:text-6xl text-center mt-0 mb-0">
             {title}
@@ -43,9 +69,13 @@ const sections = page.sections ?? [];
         </div>
       </div>
       <div class:list={['mt-12 flex justify-center', caseStudyBackgroundClass(page)]}>
-        <div class={page.imageVerticalAlign === 'top' ? 'pb-4' : 'pt-4'}>
-          <ContentfulImage image={page.featuredImage} />
-        </div>
+        {page.featuredImage ? (
+          <div class={page.imageVerticalAlign === 'top' ? 'pb-4' : 'pt-4'}>
+            <ContentfulImage image={page.featuredImage} loading="eager" />
+          </div>
+        ) : (
+          <div class="w-full max-w-screens aspect-[1640/1000]" aria-hidden="true" />
+        )}
       </div>
     </section>
 
@@ -64,13 +94,11 @@ const sections = page.sections ?? [];
       </div>
     </section>
 
-    {sections.map((section) => (
-      <CaseStudySection section={section} pageTheme={page.theme} />
+    {sections.map((section, i) => (
+      <CaseStudySection section={section} pageTheme={page.theme} previous={sections[i - 1]} />
     ))}
 
-    {page.relatedCaseStudy && (
-      <CaseStudyTeaser caseStudy={page.relatedCaseStudy.fields} variant="next" />
-    )}
+    {next?.data && <CaseStudyTeaser caseStudy={next.data} variant="next" nextLabel={nextLabel} />}
   </div>
   <Footer />
 </BaseLayout>
